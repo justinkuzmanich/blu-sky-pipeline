@@ -2,6 +2,7 @@ export const DEAL_TYPES = [
   { key: 'video',         label: 'Video',          icon: '🎬', color: '#B45309', bg: '#FEF3C7' },
   { key: 'listing-video', label: 'Listing Video',   icon: '🏠', color: '#9A3412', bg: '#FFEDD5' },
   { key: 'social-video',  label: 'Social Video',    icon: '📲', color: '#BE185D', bg: '#FCE7F3' },
+  { key: 'lifestyle-video', label: 'Lifestyle Video', icon: '🎥', color: '#0F766E', bg: '#CCFBF1' },
   { key: 'website',       label: 'Website',         icon: '🌐', color: '#1D4ED8', bg: '#DBEAFE' },
   { key: 'social',      label: 'Social Media', icon: '📱', color: '#6D28D9', bg: '#EDE9FE' },
   { key: 'ads',         label: 'Paid Ads',     icon: '📢', color: '#B91C1C', bg: '#FEE2E2' },

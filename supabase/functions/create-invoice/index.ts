@@ -8,7 +8,8 @@ const SQUARE_VERSION = '2024-01-18'
 const DEAL_TYPE_LABELS: Record<string, string> = {
   'video':        'Video',
   'listing-video':'Listing Video',
-  'social-video': 'Social Video',
+  'social-video':     'Social Video',
+  'lifestyle-video':  'Lifestyle Video',
   'website':      'Website',
   'social':       'Social Media',
   'ads':          'Paid Ads',
