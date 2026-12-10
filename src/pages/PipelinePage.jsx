@@ -109,6 +109,7 @@ export default function PipelinePage() {
   const [formError, setFormError]       = useState('')
   const [stagesOpen, setStagesOpen]     = useState(true)
   const [statusMenuId, setStatusMenuId] = useState(null)
+  const [nameSuggestions, setNameSuggestions] = useState([])
   const [modalClosing, setModalClosing]  = useState(false)
 
   const scrollToStage = (si) => {
@@ -214,6 +215,7 @@ export default function PipelinePage() {
     }
     setForm({ name:'', business:'', phone:'', email:'', value:'' })
     setFormType('')
+    setNameSuggestions([])
     setShowForm(false)
   }
 
@@ -825,15 +827,56 @@ export default function PipelinePage() {
               <div style={{ fontSize:12, color:'#B91C1C', background:'#FEE2E2', border:'1px solid #FECACA', borderRadius:7, padding:'8px 12px', marginBottom:14 }}>{formError}</div>
             )}
             <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+              {/* Name field with autocomplete */}
+              <div style={{ position:'relative' }}>
+                <Label>Name *</Label>
+                <FieldInput inputRef={nameRef} value={form.name} placeholder="Full name"
+                  onChange={e => {
+                    const val = e.target.value
+                    setForm(f => ({ ...f, name: val }))
+                    if (val.trim().length >= 2) {
+                      const q = val.trim().toLowerCase()
+                      const seen = new Set()
+                      const matches = deals.filter(d => {
+                        if (!d.name || !d.name.toLowerCase().includes(q)) return false
+                        if (seen.has(d.email)) return false
+                        seen.add(d.email)
+                        return true
+                      }).slice(0, 5)
+                      setNameSuggestions(matches)
+                    } else {
+                      setNameSuggestions([])
+                    }
+                  }}
+                  onKeyDown={e => { if (e.key === 'Enter') handleAddDeal(); if (e.key === 'Escape') setNameSuggestions([]) }} />
+                {nameSuggestions.length > 0 && (
+                  <div style={{ position:'absolute', top:'100%', left:0, right:0, background:'var(--white)', border:'1px solid var(--border)', borderRadius:8, boxShadow:'var(--shadow-lg)', zIndex:400, overflow:'hidden', marginTop:2 }}>
+                    {nameSuggestions.map(d => (
+                      <div key={d.id}
+                        onMouseDown={e => {
+                          e.preventDefault()
+                          setForm(f => ({ ...f, name: d.name, email: d.email || f.email, phone: d.phone || f.phone, business: d.business || f.business }))
+                          setNameSuggestions([])
+                        }}
+                        style={{ padding:'9px 12px', cursor:'pointer', borderBottom:'1px solid var(--border-light)', fontSize:13 }}
+                        onMouseEnter={e => e.currentTarget.style.background='var(--cream)'}
+                        onMouseLeave={e => e.currentTarget.style.background='var(--white)'}>
+                        <div style={{ fontWeight:600, color:'var(--text-1)' }}>{d.name}</div>
+                        <div style={{ fontSize:11, color:'var(--text-3)', marginTop:1 }}>{[d.business, d.email].filter(Boolean).join(' · ')}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {/* Rest of contact fields */}
               {[
-                { key:'name',     label:'Name *',   placeholder:'Full name',         ref:nameRef },
                 { key:'business', label:'Business', placeholder:'Company name' },
-                { key:'phone',    label:'Phone',    placeholder:'(415) 000-0000',    type:'tel' },
-                { key:'email',    label:'Email *',  placeholder:'email@domain.com',  type:'email' },
-              ].map(({ key, label, placeholder, type, ref }) => (
+                { key:'phone',    label:'Phone',    placeholder:'(415) 000-0000', type:'tel' },
+                { key:'email',    label:'Email *',  placeholder:'email@domain.com', type:'email' },
+              ].map(({ key, label, placeholder, type }) => (
                 <div key={key}>
                   <Label>{label}</Label>
-                  <FieldInput inputRef={ref} type={type} value={form[key]} placeholder={placeholder}
+                  <FieldInput type={type} value={form[key]} placeholder={placeholder}
                     onChange={e=>setForm(f => ({ ...f, [key]: e.target.value }))}
                     onKeyDown={e=>e.key==='Enter'&&handleAddDeal()} />
                 </div>
